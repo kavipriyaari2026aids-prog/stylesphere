@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Campus Lost and Found</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f2f4f6;
+        color: #333;
+      }
+      header {
+        background: #345b80;
+        color: white;
+        text-align: center;
+        padding: 20px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 28px;
+      }
+      nav {
+        background: white;
+        text-align: center;
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+      }
+      button {
+        background: #345b80;
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin: 3px;
+      }
+      button:hover {
+        background: #244563;
+      }
+      nav button {
+        background: #e5ebf1;
+        color: #345b80;
+      }
+      nav button.active {
+        background: #345b80;
+        color: white;
+      }
+      main {
+        max-width: 850px;
+        margin: 25px auto;
+        padding: 0 15px;
+      }
+      section {
+        display: none;
+      }
+      section.active {
+        display: block;
+      }
+      .card {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 15px;
+      }
+      h2 {
+        color: #345b80;
+        margin-top: 0;
+      }
+      h3 {
+        margin: 8px 0;
+      }
+      input,
+      select,
+      textarea {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0 15px;
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        font: inherit;
+      }
+      label {
+        font-weight: bold;
+        font-size: 14px;
+      }
+      .tag {
+        background: #e5ebf1;
+        padding: 4px 8px;
+        font-size: 13px;
+        border-radius: 4px;
+      }
+      footer {
+        text-align: center;
+        color: #666;
+        padding: 20px;
+        font-size: 13px;
+      }
+      #message {
+        color: green;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Campus Lost &amp; Found</h1>
+      <p>Find and report lost items in college</p>
+    </header>
+    <nav>
+      <button id="nav-home" class="active" onclick="showPage('home')">
+        Home</button
+      ><button id="nav-items" onclick="showPage('items')">View Items</button
+      ><button id="nav-report" onclick="showPage('report')">Report Item</button>
+    </nav>
+    <main>
+      <section id="home" class="active">
+        <div class="card">
+          <h2>Welcome!</h2>
+          <p>
+            Lost something on campus? Use this website to find your belongings
+            or report an item you found.
+          </p>
+          <button onclick="showPage('items')">View Items</button
+          ><button onclick="showPage('report')">Report an Item</button>
+        </div>
+        <div class="card">
+          <h2>How it works</h2>
+          <ol>
+            <li>Check the list of reported items.</li>
+            <li>Contact the person who reported your item.</li>
+            <li>Submit a report if you lost or found something.</li>
+          </ol>
+        </div>
+      </section>
+      <section id="items">
+        <div class="card">
+          <h2>Reported Items</h2>
+          <label for="search">Search</label
+          ><input
+            id="search"
+            placeholder="Search by name or place"
+            oninput="renderItems()"
+          /><label for="filter">Filter</label
+          ><select id="filter" onchange="renderItems()">
+            <option>All</option>
+            <option>Lost</option>
+            <option>Found</option>
+          </select>
+        </div>
+        <div id="list"></div>
+      </section>
+      <section id="report">
+        <div class="card">
+          <h2>Report an Item</h2>
+          <form id="form">
+            <label for="name">Item name</label
+            ><input
+              id="name"
+              required
+              placeholder="Example: Water bottle"
+            /><label for="type">Report type</label
+            ><select id="type">
+              <option>Lost</option>
+              <option>Found</option></select
+            ><label for="place">Location</label
+            ><input id="place" required placeholder="Example: Library" /><label
+              for="contact"
+              >Contact details</label
+            ><input
+              id="contact"
+              required
+              placeholder="Email or phone number"
+            /><label for="description">Description</label
+            ><textarea id="description" rows="3"></textarea
+            ><button type="submit">Submit Report</button>
+            <p id="message" role="status"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer>Campus Lost &amp; Found | Front-End Technologies Project</footer>
+    <script>
+      let items = [
+        {
+          name: "Blue water bottle",
+          type: "Lost",
+          place: "Library",
+          contact: "student1@example.com",
+          description: "Blue bottle with a black cap.",
+        },
+        {
+          name: "Black wallet",
+          type: "Found",
+          place: "Canteen",
+          contact: "student2@example.com",
+          description: "Found near the entrance.",
+        },
+        {
+          name: "Math notebook",
+          type: "Lost",
+          place: "Room 204",
+          contact: "student3@example.com",
+          description: "Notebook with a brown cover.",
+        },
+      ];
+      try {
+        const saved = localStorage.getItem("campusItems");
+        if (saved) items = JSON.parse(saved);
+      } catch (e) {}
+      function showPage(page) {
+        document
+          .querySelectorAll("section, nav button")
+          .forEach((element) => element.classList.remove("active"));
+        document.getElementById(page).classList.add("active");
+        document.getElementById("nav-" + page).classList.add("active");
+        if (page === "items") renderItems();
+      }
+      function renderItems() {
+        const search = document.getElementById("search").value.toLowerCase();
+        const filter = document.getElementById("filter").value;
+        const list = document.getElementById("list");
+        list.replaceChildren();
+        const results = items.filter(
+          (item) =>
+            (item.name.toLowerCase().includes(search) ||
+              item.place.toLowerCase().includes(search)) &&
+            (filter === "All" || item.type === filter),
+        );
+        if (!results.length) {
+          list.textContent = "No items found.";
+          return;
+        }
+        results.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = item.type;
+          card.appendChild(tag);
+          const title = document.createElement("h3");
+          title.textContent = item.name;
+          card.appendChild(title);
+          [
+            "Place: " + item.place,
+            "Description: " + item.description,
+            "Contact: " + item.contact,
+          ].forEach((text) => {
+            const p = document.createElement("p");
+            p.textContent = text;
+            card.appendChild(p);
+          });
+          list.appendChild(card);
+        });
+      }
+      document
+        .getElementById("form")
+        .addEventListener("submit", function (event) {
+          event.preventDefault();
+          const item = {};
+          ["name", "type", "place", "contact", "description"].forEach(
+            (key) => (item[key] = document.getElementById(key).value.trim()),
+          );
+          if (!item.name || !item.place || !item.contact) return;
+          items.unshift(item);
+          try {
+            localStorage.setItem("campusItems", JSON.stringify(items));
+          } catch (e) {}
+          this.reset();
+          document.getElementById("message").textContent =
+            "Item reported successfully! Check View Items.";
+        });
+      renderItems();
+    </script>
+  </body>
+</html>
